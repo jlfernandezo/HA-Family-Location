@@ -29,6 +29,7 @@ se envía, cuándo, y el interruptor que lo apaga todo.
 | 🗺️ **También tus zonas de HA** | Si alguien está dentro de una zona de Home Assistant que no agregaste como lugar (por ejemplo «Gimnasio»), se muestra el nombre de la zona en vez de la dirección. Opcional, activado por defecto |
 | 📫 **Dirección aproximada** | Opcional: cuando alguien está detenido fuera de sus lugares y zonas se muestra la dirección (se busca en OpenStreetMap, ver [Privacidad](#privacidad)) |
 | 🤖 **Eventos para automatizar** | Cada llegada, salida, viaje, exceso, batería, check-in y SOS genera el evento `family_location_event` |
+| 🌍 **Idiomas** | Español, inglés y alemán (los avisos siguen el idioma de tu Home Assistant). Traducción al alemán de [knuddeleseltl-jpg](https://github.com/knuddeleseltl-jpg) |
 
 ## Requisitos
 
@@ -237,7 +238,7 @@ places:            # nombres de lugares, sensores de Family Location o zonas de 
 | `tile_url` | proxy de mapas de Home Assistant | otro proveedor de mapas, p. ej. `https://tiles.example.com/{z}/{x}/{y}.png` |
 | `tile_url_dark` | | mapas oscuros de ese proveedor (sin esto, los claros se muestran con colores invertidos) |
 | `tile_attribution` | | texto de atribución (HTML) de ese proveedor |
-| `title`, `language` | | título de la tarjeta; `es` o `en` (por defecto, el idioma del usuario) |
+| `title`, `language` | | título de la tarjeta; `es`, `en` o `de` (por defecto, el idioma del usuario) |
 
 Por defecto los mapas de fondo pasan por el **proxy de mapas de Home Assistant**, el mismo que usa su tarjeta
 de mapa: Home Assistant pide los mapas a [OpenStreetMap](https://www.openstreetmap.org/copyright) por el

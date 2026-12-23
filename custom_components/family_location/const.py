@@ -93,7 +93,7 @@ STATUS_DRIVING = "driving"
 STATUS_UNKNOWN = "unknown"
 STATUSES = [STATUS_STILL, STATUS_MOVING, STATUS_DRIVING, STATUS_UNKNOWN]
 
-AWAY = {"es": "fuera", "en": "away"}   # state of the place sensor when at no place
+AWAY = {"es": "fuera", "en": "away", "de": "auswärts"}   # state of the place sensor when at no place
 
 SIGNAL_UPDATE = f"{DOMAIN}_update_{{}}"   # .format(entry_id)
 

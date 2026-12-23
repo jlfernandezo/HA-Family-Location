@@ -1,0 +1,327 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kreis erstellen",
+        "description": "Ein Kreis ist eine Gruppe von Personen, die ihren Standort teilen (wie bei Life360). Der Standort kommt aus der Home-Assistant-App auf jedem Handy. Orte (Zuhause, Arbeit, Schule …) kannst du danach auf der Integrationsseite hinzufügen.",
+        "data": {
+          "name": "Name des Kreises",
+          "members": "Mitglieder",
+          "add_home": "«Zuhause» als ersten Ort hinzufügen"
+        },
+        "data_description": {
+          "members": "Home-Assistant-Personen (oder Tracker). Der Benachrichtigungsdienst jedes Handys wird automatisch erkannt.",
+          "add_home": "Nutzt deine Zone Zuhause: Meldung, wenn jemand ankommt oder geht."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "menu_options": {
+          "general": "Allgemeine Optionen",
+          "texts": "Benachrichtigungen anpassen"
+        }
+      },
+      "general": {
+        "title": "Allgemeine Optionen",
+        "data": {
+          "notify_speeding": "Bei zu hoher Geschwindigkeit melden",
+          "notify_battery": "Bei niedrigem Akku melden",
+          "low_battery": "Schwelle für niedrigen Akku",
+          "notify_trips": "Melden, wenn jemand eine Fahrt beginnt und beendet",
+          "safety_recipients": "Wer Tempo-, Akku- und Fahrtmeldungen erhält",
+          "notify_self": "Mir auch meine eigenen Meldungen senden",
+          "reverse_geocode": "Adresse anzeigen, wenn jemand nicht an einem seiner Orte ist",
+          "moving_speed": "Geschwindigkeit, ab der «in Bewegung» gilt",
+          "driving_speed": "Geschwindigkeit, ab der «fährt» gilt",
+          "stop_minutes": "Minuten Stillstand, um eine Fahrt zu beenden",
+          "start_distance": "Entfernung vom Ruhepunkt, um eine Fahrt zu beginnen",
+          "max_accuracy": "Positionen ignorieren, die ungenauer sind als",
+          "show_zones": "Namen der Home-Assistant-Zone anzeigen, wenn nicht an einem Ort",
+          "use_nominatim": "OpenStreetMap (Nominatim) verwenden",
+          "nominatim_url": "Eigener Nominatim-Server (optional)",
+          "time_format": "Uhrzeitformat in Benachrichtigungen",
+          "units": "Einheiten in Benachrichtigungen und Tempo-Einstellungen",
+          "tap_action": "Beim Antippen einer Benachrichtigung öffnen",
+          "tap_target": "Dashboard oder Adresse"
+        },
+        "data_description": {
+          "safety_recipients": "Leer = alle anderen Mitglieder.",
+          "reverse_geocode": "Sendet die Position an Nominatim, wenn jemand abseits seiner Orte und Zonen steht, sowie bei Check-ins und Hilferufen. Ist die Option aus, enthalten diese Meldungen nur den Kartenlink.",
+          "max_accuracy": "Verhindert Fehlalarme durch ungenaue Positionen (z. B. Funkmasten).",
+          "stop_minutes": "Eine Fahrt endet erst nach so vielen Minuten ohne Bewegung: Eine Ampel oder ein Stau beendet sie nicht.",
+          "show_zones": "Ist jemand in einer Home-Assistant-Zone, die du nicht als Ort angelegt hast (z. B. «Fitnessstudio»), zeigt der Sensor «Ort» den Zonennamen statt der Adresse. Das löst keine Ankunfts- oder Abfahrtsmeldung aus.",
+          "use_nominatim": "Hauptschalter. Ist er aus, sendet die Integration keinen Standort und keine Adresse aus deinem Home Assistant hinaus: Es werden keine Adressen angezeigt, das Autobahn-Limit wird ignoriert (es gilt das Limit für Straßen), und Orte werden auf der Karte markiert statt per Adresse gesucht.",
+          "nominatim_url": "Leer = öffentlicher Server von OpenStreetMap. Zum Beispiel http://192.168.1.10:8080, wenn du einen eigenen Nominatim betreibst.",
+          "tap_action": "Was sich öffnet, wenn eine Benachrichtigung mit Standort angetippt wird.",
+          "tap_target": "Für «Ein Home-Assistant-Dashboard»: der Dashboard-Pfad, z. B. /lovelace/family. Für «Eine eigene Adresse»: die URL, mit {lat} und {lon} an der Stelle des Standorts, z. B. {url_example}.",
+          "units": "«Automatisch» folgt dem Einheitensystem von Home Assistant (Einstellungen → System → Allgemein). Die Sensoren folgen ihm ohnehin von selbst."
+        }
+      },
+      "texts": {
+        "title": "Benachrichtigungen anpassen",
+        "description": "Schreibe deinen eigenen Titel oder Text für jede Art von Benachrichtigung. Leer lassen, um den Standardtext zu behalten.\n\nDu kannst verwenden: {placeholders}\n\nZum Beispiel: {example}.",
+        "data": {
+          "text_arrive_title": "Ankunft: Titel",
+          "text_arrive_message": "Ankunft: Text",
+          "text_leave_title": "Abfahrt: Titel",
+          "text_leave_message": "Abfahrt: Text",
+          "text_trip_start_title": "Fahrtbeginn: Titel",
+          "text_trip_start_message": "Fahrtbeginn: Text",
+          "text_trip_end_title": "Fahrtende: Titel",
+          "text_trip_end_message": "Fahrtende: Text",
+          "text_speeding_title": "Zu schnell: Titel",
+          "text_speeding_message": "Zu schnell: Text",
+          "text_low_battery_title": "Akku niedrig: Titel",
+          "text_low_battery_message": "Akku niedrig: Text",
+          "text_check_in_title": "Check-in: Titel",
+          "text_check_in_message": "Check-in: Text",
+          "text_sos_title": "Hilferuf: Titel",
+          "text_sos_message": "Hilferuf: Text"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Muss eine http://- oder https://-Adresse sein.",
+      "invalid_dashboard": "Der Dashboard-Pfad muss mit / beginnen, z. B. /lovelace/family.",
+      "invalid_tap_url": "Gib eine vollständige Adresse ein: eine Webseite oder einen App-Link.",
+      "invalid_template": "Verwende nur die Platzhalter aus der Liste, in geschweiften Klammern."
+    }
+  },
+  "config_subentries": {
+    "member": {
+      "initiate_flow": {
+        "user": "Mitglied hinzufügen"
+      },
+      "entry_type": "Mitglied",
+      "step": {
+        "user": {
+          "title": "Mitglied hinzufügen",
+          "description": "Wähle die Person und das Handy, das die Meldungen des Kreises erhält.",
+          "data": {
+            "entity_id": "Person oder Tracker",
+            "name": "Anzeigename",
+            "notify": "Handy-Benachrichtigungen",
+            "receive_alerts": "Erhält die Meldungen des Kreises",
+            "speed_limit": "Tempolimit auf Straßen",
+            "highway_speed_limit": "Tempolimit auf Autobahnen"
+          },
+          "data_description": {
+            "notify": "notify.mobile_app_…-Dienst des Handys. Du kannst mehrere wählen.",
+            "speed_limit": "0 = keine Tempomeldung. Ohne Autobahn-Limit gilt es überall.",
+            "name": "Leer = Name der Person.",
+            "highway_speed_limit": "0 = wie auf Straßen. Wenn gesetzt, wird bei Überschreiten des Straßenlimits OpenStreetMap gefragt, ob die Person auf einer Autobahn ist (nur dann; bis das bekannt ist, gilt dieses Limit)."
+          }
+        },
+        "reconfigure": {
+          "title": "Mitglied bearbeiten",
+          "data": {
+            "entity_id": "Person oder Tracker",
+            "name": "Anzeigename",
+            "notify": "Handy-Benachrichtigungen",
+            "receive_alerts": "Erhält die Meldungen des Kreises",
+            "speed_limit": "Tempolimit auf Straßen",
+            "highway_speed_limit": "Tempolimit auf Autobahnen"
+          },
+          "data_description": {
+            "notify": "notify.mobile_app_…-Dienst des Handys. Du kannst mehrere wählen.",
+            "speed_limit": "0 = keine Tempomeldung. Ohne Autobahn-Limit gilt es überall.",
+            "name": "Leer = Name der Person.",
+            "highway_speed_limit": "0 = wie auf Straßen. Wenn gesetzt, wird bei Überschreiten des Straßenlimits OpenStreetMap gefragt, ob die Person auf einer Autobahn ist (nur dann; bis das bekannt ist, gilt dieses Limit)."
+          }
+        }
+      },
+      "error": {
+        "already_member": "Diese Person ist schon im Kreis."
+      },
+      "abort": {
+        "reconfigure_successful": "Mitglied aktualisiert."
+      }
+    },
+    "place": {
+      "initiate_flow": {
+        "user": "Ort hinzufügen"
+      },
+      "entry_type": "Ort",
+      "step": {
+        "user": {
+          "title": "Ort hinzufügen",
+          "description": "Gib die Adresse ein (z. B. «Alt-Wittenau 1, Berlin») oder wähle eine vorhandene Zone. Lass beides leer, um den Ort auf der Karte zu markieren.",
+          "data": {
+            "name": "Name des Ortes",
+            "address": "Adresse",
+            "zone": "Oder eine Home-Assistant-Zone verwenden",
+            "radius": "Radius"
+          },
+          "data_description": {
+            "name": "Zum Beispiel: Zuhause, Arbeit, Schule.",
+            "radius": "Wie weit vom Punkt entfernt noch als angekommen gilt. Für ein Haus passen 100–200 m gut."
+          }
+        },
+        "reconfigure": {
+          "title": "Ort bearbeiten",
+          "description": "Ändere die Adresse, um sie neu zu suchen, oder behalte sie, um den Punkt auf der Karte anzupassen.",
+          "data": {
+            "name": "Name des Ortes",
+            "address": "Adresse",
+            "zone": "Oder eine Home-Assistant-Zone verwenden",
+            "radius": "Radius"
+          }
+        },
+        "location": {
+          "title": "Standort von {name} bestätigen",
+          "description": "Gefunden: {found}\n\nVerschiebe die Markierung, wenn sie nicht genau auf dem Ort liegt, und passe den Kreis an.",
+          "data": {
+            "location": "Standort und Radius"
+          }
+        },
+        "alerts": {
+          "title": "Meldungen für {name}",
+          "description": "Zum Beispiel: «Max ist bei {name} angekommen».",
+          "data": {
+            "notify_arrive": "Melden, wenn jemand ankommt",
+            "notify_leave": "Melden, wenn jemand geht",
+            "watch": "Nur für diese Mitglieder",
+            "recipients": "Meldungen senden an",
+            "arrive_instant": "Sofort melden, wenn jemand eintritt"
+          },
+          "data_description": {
+            "watch": "Leer = alle Mitglieder.",
+            "recipients": "Leer = alle anderen Mitglieder.",
+            "arrive_instant": "Für Zuhause einschalten. Ist die Option aus, wird die Ankunft erst gemeldet, wenn die Person dort stehen bleibt (die Fahrt endet nach den eingestellten Minuten Stillstand); Vorbeifahren oder Halten an einer Ampel zählt nicht."
+          }
+        }
+      },
+      "error": {
+        "address_not_found": "Adresse nicht gefunden. Versuche, die Stadt zu ergänzen, oder lass das Feld leer und markiere den Ort auf der Karte.",
+        "geocoding_disabled": "Die Suche über OpenStreetMap ist in den Optionen ausgeschaltet. Lass die Adresse leer und markiere den Ort auf der Karte, oder wähle eine Zone."
+      },
+      "abort": {
+        "reconfigure_successful": "Ort aktualisiert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "place": {
+        "name": "Ort"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "still": "Steht",
+          "moving": "In Bewegung",
+          "driving": "Fährt",
+          "unknown": "Unbekannt"
+        }
+      },
+      "speed": {
+        "name": "Geschwindigkeit"
+      },
+      "battery": {
+        "name": "Handy-Akku"
+      },
+      "distance_today": {
+        "name": "Strecke heute"
+      },
+      "last_trip": {
+        "name": "Letzte Fahrt"
+      },
+      "people": {
+        "name": "Personen"
+      },
+      "distance_week": {
+        "name": "Strecke diese Woche"
+      },
+      "top_speed_week": {
+        "name": "Höchsttempo diese Woche"
+      },
+      "speeding_week": {
+        "name": "Zu schnell diese Woche"
+      },
+      "leaderboard": {
+        "name": "Wochen-Rangliste"
+      }
+    },
+    "binary_sensor": {
+      "moving": {
+        "name": "In Bewegung"
+      },
+      "speeding": {
+        "name": "Zu schnell"
+      },
+      "occupied": {
+        "name": "Belegt"
+      }
+    },
+    "button": {
+      "check_in": {
+        "name": "Check-in"
+      },
+      "sos": {
+        "name": "Hilfe rufen"
+      }
+    }
+  },
+  "services": {
+    "check_in": {
+      "name": "Check-in",
+      "description": "Sagt dem Kreis, wo eine Person ist.",
+      "fields": {
+        "entity_id": {
+          "name": "Person",
+          "description": "Mitglied des Kreises."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Optionaler Text, der der Meldung angehängt wird."
+        }
+      }
+    },
+    "sos": {
+      "name": "Hilfe rufen",
+      "description": "Sendet eine dringende Meldung mit dem Standort der Person an den ganzen Kreis.",
+      "fields": {
+        "entity_id": {
+          "name": "Person",
+          "description": "Mitglied des Kreises."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Optionaler Text, der der Meldung angehängt wird."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_member": {
+      "message": "{entity_id} ist kein Mitglied eines Kreises."
+    }
+  },
+  "selector": {
+    "time_format": {
+      "options": {
+        "24h": "24 Stunden (18:32)",
+        "12h": "12 Stunden (6:32 PM)"
+      }
+    },
+    "units": {
+      "options": {
+        "auto": "Automatisch (Einheitensystem von Home Assistant)",
+        "metric": "Metrisch (km, km/h)",
+        "imperial": "Imperial (mi, mph)"
+      }
+    },
+    "tap_action": {
+      "options": {
+        "google_maps": "Google Maps",
+        "maps_app": "Karten-App des Handys (Android: die Standard-App; iPhone: Apple Karten)",
+        "dashboard": "Ein Home-Assistant-Dashboard",
+        "url": "Eine eigene Adresse"
+      }
+    }
+  }
+}

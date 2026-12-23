@@ -24,7 +24,7 @@ def test_language_defaults_to_english():
     assert messages.lang_of("es") == "es"
     assert messages.lang_of("es-419") == "es"
     assert messages.lang_of("en") == "en"
-    assert messages.lang_of("de") == "en"
+    assert messages.lang_of("fr") == "en"
     assert messages.lang_of(None) == "en"
 
 
@@ -84,3 +84,23 @@ def test_uses_imperial():
     assert messages.uses_imperial(_Hass("mi"), {"units": "auto"}) is True
     assert messages.uses_imperial(_Hass("mi"), {"units": "metric"}) is False
     assert messages.uses_imperial(_Hass("km"), {"units": "imperial"}) is True
+
+
+def test_german():
+    t = datetime(2026, 1, 1, 18, 32)
+    assert messages.lang_of("de") == "de" and messages.lang_of("de-CH") == "de"
+    title, msg = messages.build("arrive", "de", "Max", t, "Zuhause")
+    assert title == "📍 Max ist angekommen: Zuhause"
+    assert msg == "Max ist um 18:32 am Ort Zuhause angekommen."
+    data = {"distance_km": 12.37, "duration_min": 83, "from": "Zuhause", "to": "Arbeit", "max_speed_kmh": 98}
+    _, msg = messages.build("trip_end", "de", "Max", t, data=data)
+    assert msg == "12,4 km in 1 h 23 min · von Zuhause nach Arbeit · max. 98 km/h."
+    _, msg = messages.build("speeding", "de", "Max", t, data={"speed_kmh": 132, "limit_kmh": 120, "road": "highway"})
+    assert msg == "Max fährt 132 km/h auf der Autobahn (Limit 120 km/h)."
+    assert messages.where_text("de", None, "Hauptstr. 1") == "in der Nähe von Hauptstr. 1"
+    # every language has every notification and every word
+    for lang in messages.TEXTS:
+        assert messages.TEXTS[lang].keys() == messages.TEXTS["en"].keys()
+        assert messages.WORDS[lang].keys() == messages.WORDS["en"].keys()
+        for title, message in messages.TEXTS[lang].values():
+            assert messages.valid_template(title) and messages.valid_template(message)

@@ -582,3 +582,20 @@ async def test_imperial_units(hass: HomeAssistant, freezer):
     hass.config_entries.async_update_entry(entry, options={**entry.options, "units": "metric"})
     await hass.async_block_till_done()
     assert messages.uses_imperial(hass, entry.options) is False
+
+
+async def test_german_notifications(hass: HomeAssistant, freezer):
+    """#10: a German install gets German notifications and states."""
+    hass.config.language = "de"
+    freezer.move_to("2026-12-23T18:32:00-08:00")
+    janet = capture_notify(hass, "mobile_app_janet")
+    capture_notify(hass, "mobile_app_james")
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    await setup_circle(hass, speed_limit=0, reverse_geocode=False)
+    tracker(hass, "device_tracker.james", HOME[0] + 0.01, HOME[1], speed=40)   # leaves home
+    await hass.async_block_till_done()
+    await advance(hass, freezer, 120)
+    assert [c.data["title"] for c in janet] == ["🚶 James hat Casa verlassen"]
+    assert janet[0].data["message"] == "James hat den Ort Casa um 18:32 verlassen."
+    assert hass.states.get("sensor.james_ort").state == "auswärts"

@@ -18,6 +18,12 @@ const TEXT = {
     hours: "hace {n} h", days: "hace {n} d", recenter: "Centrar", noData: "Sin ubicación",
     nothing: "No hay personas ni lugares con ubicación para mostrar.",
   },
+  de: {
+    still: "Steht", moving: "In Bewegung", driving: "Fährt", unknown: "Keine Daten",
+    battery: "Akku", speed: "Tempo", updated: "Aktualisiert", now: "gerade eben", min: "vor {n} Min.",
+    hours: "vor {n} Std.", days: "vor {n} Tg.", recenter: "Zentrieren", noData: "Kein Standort",
+    nothing: "Es gibt keine Personen oder Orte mit Standort, die angezeigt werden können.",
+  },
   en: {
     still: "Still", moving: "Moving", driving: "Driving", unknown: "No data",
     battery: "Battery", speed: "Speed", updated: "Updated", now: "just now", min: "{n} min ago",

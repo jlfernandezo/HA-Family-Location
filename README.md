@@ -31,7 +31,7 @@ that turns it all off.
 | 🗺️ **Your HA zones too** | If someone is inside a Home Assistant zone you didn't add as a place (e.g. «Gym»), their place shows the zone name instead of a street address. Optional, on by default |
 | 📫 **Approximate address** | Optional: when someone is stopped away from their places and zones, their address is shown (looked up on OpenStreetMap, see [Privacy](#privacy)) |
 | 🤖 **Events for automations** | Every arrival, departure, trip, speeding, battery, check-in and SOS fires the `family_location_event` event |
-| 🌍 **Languages** | English and Spanish (notifications follow your Home Assistant language) |
+| 🌍 **Languages** | English, Spanish and German (notifications follow your Home Assistant language). German translation by [knuddeleseltl-jpg](https://github.com/knuddeleseltl-jpg) |
 
 ## Requirements
 
@@ -237,7 +237,7 @@ places:            # place names, Family Location sensors or Home Assistant zone
 | `tile_url` | Home Assistant's tile proxy | another tile provider, e.g. `https://tiles.example.com/{z}/{x}/{y}.png` |
 | `tile_url_dark` | | dark tiles for that provider (without it, the light ones are shown with inverted colors) |
 | `tile_attribution` | | attribution text (HTML) for that provider |
-| `title`, `language` | | card title; `es` or `en` (by default, the user's language) |
+| `title`, `language` | | card title; `es`, `en` or `de` (by default, the user's language) |
 
 By default the map tiles come through **Home Assistant's own tile proxy**, the same one its built-in map card
 uses: Home Assistant fetches [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles on the browser's

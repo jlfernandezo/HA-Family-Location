@@ -87,6 +87,11 @@ from .const import (
 CONF_MEMBERS = "members"
 CONF_ADD_HOME = "add_home"
 SKIP_NOTIFY = {"send_message", "persistent_notification", "notify"}
+# Default names and the custom-text example, in the notification languages
+HOME_NAME = {"es": "Casa", "en": "Home", "de": "Zuhause"}
+CIRCLE_NAME = {"es": "Familia", "en": "Family", "de": "Familie"}
+TEXT_EXAMPLE = {"es": "«🏡 {name} está en {place}»", "en": "«🏡 {name} is at {place}»",
+                "de": "«🏡 {name} ist am Ort {place}»"}
 
 
 # ---------------------------------------------------------------------- helpers
@@ -186,7 +191,7 @@ class FamilyLocationConfigFlow(ConfigFlow, domain=DOMAIN):
             if user_input.get(CONF_ADD_HOME) and self.hass.states.get("zone.home") is not None:
                 subentries.append(ConfigSubentryData(
                     subentry_type=SUBENTRY_PLACE,
-                    title="Casa" if self.hass.config.language.startswith("es") else "Home",
+                    title=HOME_NAME[messages.lang_of(self.hass.config.language)],
                     data={CONF_ZONE: "zone.home", CONF_NOTIFY_ARRIVE: True, CONF_NOTIFY_LEAVE: True, CONF_INSTANT: True,
                           CONF_WATCH: [], CONF_RECIPIENTS: []},
                     unique_id=None,
@@ -195,9 +200,9 @@ class FamilyLocationConfigFlow(ConfigFlow, domain=DOMAIN):
                                            subentries=subentries)
 
         persons = sorted(self.hass.states.async_entity_ids("person"))
-        spanish = (self.hass.config.language or "").startswith("es")
         schema = vol.Schema({
-            vol.Required(CONF_NAME, default="Familia" if spanish else "Family"): selector.TextSelector(),
+            vol.Required(CONF_NAME, default=CIRCLE_NAME[messages.lang_of(self.hass.config.language)]):
+                selector.TextSelector(),
             vol.Optional(CONF_MEMBERS, default=persons): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["person", "device_tracker"], multiple=True)),
             vol.Optional(CONF_ADD_HOME, default=True): selector.BooleanSelector(),
@@ -329,8 +334,7 @@ class FamilyLocationOptionsFlow(OptionsFlow):
             step_id="texts", data_schema=vol.Schema(fields), errors=errors,
             description_placeholders={
                 "placeholders": ", ".join(f"{{{p}}}" for p in messages.PLACEHOLDERS),
-                "example": "«🏡 {name} está en {place}»" if (self.hass.config.language or "").startswith("es")
-                else "«🏡 {name} is at {place}»",
+                "example": TEXT_EXAMPLE[messages.lang_of(self.hass.config.language)],
             },
         )
 

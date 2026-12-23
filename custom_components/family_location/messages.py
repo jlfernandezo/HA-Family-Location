@@ -1,4 +1,4 @@
-"""Notification texts (Spanish and English)."""
+"""Notification texts (Spanish, English and German)."""
 
 from __future__ import annotations
 
@@ -41,6 +41,17 @@ TEXTS: dict[str, dict[str, tuple[str, str]]] = {
         EV_CHECK_IN: ("✅ {name} checked in", "{name} is {where}.{note}"),
         EV_SOS: ("🆘 {name} needs help", "{name} asked for help {where} at {time}.{note}"),
     },
+    "de": {
+        EV_ARRIVE: ("📍 {name} ist angekommen: {place}", "{name} ist um {time} am Ort {place} angekommen."),
+        EV_LEAVE: ("🚶 {name} hat {place} verlassen", "{name} hat den Ort {place} um {time} verlassen."),
+        EV_TRIP_START: ("🚗 {name} ist unterwegs", "{name} ist{from_txt} um {time} losgefahren."),
+        EV_TRIP_END: ("🏁 {name} hat eine Fahrt beendet",
+                      "{distance} {distance_unit} in {duration}{route} · max. {max_speed} {speed_unit}."),
+        EV_SPEEDING: ("⚠️ Zu schnell: {name}", "{name} fährt {speed} {speed_unit}{road_txt} (Limit {limit} {speed_unit})."),
+        EV_LOW_BATTERY: ("🔋 Akku niedrig: {name}", "Das Handy von {name} hat noch {battery} % Akku."),
+        EV_CHECK_IN: ("✅ {name} hat eingecheckt", "{name} ist {where}.{note}"),
+        EV_SOS: ("🆘 {name} braucht Hilfe", "{name} hat um {time} {where} um Hilfe gebeten.{note}"),
+    },
 }
 
 WORDS = {
@@ -50,12 +61,16 @@ WORDS = {
     "en": {"at": "at {}", "near": "near {}", "unknown": "at an unknown location", "from": " {}",
            "route_both": " · from {} to {}", "route_from": " · from {}", "route_to": " · to {}",
            "road_highway": " on a highway", "road_street": " on a street"},
+    "de": {"at": "am Ort {}", "near": "in der Nähe von {}", "unknown": "an einem unbekannten Ort", "from": " von {}",
+           "route_both": " · von {} nach {}", "route_from": " · von {}", "route_to": " · nach {}",
+           "road_highway": " auf der Autobahn", "road_street": " auf einer normalen Straße"},
 }
 
 
 def lang_of(language: str | None) -> str:
-    """Spanish for Spanish installs; English for everything else."""
-    return "es" if language and language.lower().startswith("es") else "en"
+    """Spanish or German for Spanish or German installs; English for everything else."""
+    code = (language or "").lower()[:2]
+    return code if code in ("es", "de") else "en"
 
 
 def _duration(minutes: float) -> str:
@@ -67,7 +82,7 @@ def _duration(minutes: float) -> str:
 
 def _num(value: float, lang: str) -> str:
     text = f"{value:.1f}"
-    return text.replace(".", ",") if lang == "es" else text
+    return text.replace(".", ",") if lang in ("es", "de") else text
 
 
 def uses_imperial(hass: Any, options: dict[str, Any]) -> bool:
