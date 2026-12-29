@@ -100,17 +100,19 @@
       "step": {
         "user": {
           "title": "Mitglied hinzufügen",
-          "description": "Wähle die Person und das Handy, das die Meldungen des Kreises erhält.",
+          "description": "Wähle die Person und die Ziele für ihre Kreismeldungen.",
           "data": {
             "entity_id": "Person oder Tracker",
             "name": "Anzeigename",
             "notify": "Handy-Benachrichtigungen",
+            "notify_entities": "Benachrichtigungsentitäten (optional)",
             "receive_alerts": "Erhält die Meldungen des Kreises",
             "speed_limit": "Tempolimit auf Straßen",
             "highway_speed_limit": "Tempolimit auf Autobahnen"
           },
           "data_description": {
             "notify": "notify.mobile_app_…-Dienst des Handys. Du kannst mehrere wählen.",
+            "notify_entities": "Wähle nur vertrauenswürdige Ziele wie Telegram-Bot-Chats. Alle in der Gruppe können Orte, Adressen und SOS-Meldungen sehen.",
             "speed_limit": "0 = keine Tempomeldung. Ohne Autobahn-Limit gilt es überall.",
             "name": "Leer = Name der Person.",
             "highway_speed_limit": "0 = wie auf Straßen. Wenn gesetzt, wird bei Überschreiten des Straßenlimits OpenStreetMap gefragt, ob die Person auf einer Autobahn ist (nur dann; bis das bekannt ist, gilt dieses Limit)."
@@ -122,12 +124,14 @@
             "entity_id": "Person oder Tracker",
             "name": "Anzeigename",
             "notify": "Handy-Benachrichtigungen",
+            "notify_entities": "Benachrichtigungsentitäten (optional)",
             "receive_alerts": "Erhält die Meldungen des Kreises",
             "speed_limit": "Tempolimit auf Straßen",
             "highway_speed_limit": "Tempolimit auf Autobahnen"
           },
           "data_description": {
             "notify": "notify.mobile_app_…-Dienst des Handys. Du kannst mehrere wählen.",
+            "notify_entities": "Wähle nur vertrauenswürdige Ziele wie Telegram-Bot-Chats. Alle in der Gruppe können Orte, Adressen und SOS-Meldungen sehen.",
             "speed_limit": "0 = keine Tempomeldung. Ohne Autobahn-Limit gilt es überall.",
             "name": "Leer = Name der Person.",
             "highway_speed_limit": "0 = wie auf Straßen. Wenn gesetzt, wird bei Überschreiten des Straßenlimits OpenStreetMap gefragt, ob die Person auf einer Autobahn ist (nur dann; bis das bekannt ist, gilt dieses Limit)."

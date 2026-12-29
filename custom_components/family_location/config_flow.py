@@ -39,6 +39,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_ARRIVE,
     CONF_NOTIFY_BATTERY,
+    CONF_NOTIFY_ENTITIES,
     CONF_NOTIFY_LEAVE,
     CONF_INSTANT,
     CONF_NOTIFY_SELF,
@@ -365,6 +366,7 @@ class MemberSubentryFlow(ConfigSubentryFlow):
                 data = {
                     CONF_ENTITY: entity,
                     CONF_NOTIFY: list(user_input.get(CONF_NOTIFY) or []),
+                    CONF_NOTIFY_ENTITIES: list(user_input.get(CONF_NOTIFY_ENTITIES) or []),
                     CONF_RECEIVE_ALERTS: user_input.get(CONF_RECEIVE_ALERTS, True),
                     CONF_SPEED_LIMIT: _speed_stored(user_input.get(CONF_SPEED_LIMIT), imperial,
                                                     stored.get(CONF_SPEED_LIMIT)),
@@ -380,13 +382,17 @@ class MemberSubentryFlow(ConfigSubentryFlow):
         if user_input is not None:
             values.update(user_input)
         notify_choices = notify_services(self.hass)
-        default_notify = list(values.get(CONF_NOTIFY) or [])
+        default_notify = values.get(CONF_NOTIFY) or []
+        if isinstance(default_notify, str):
+            default_notify = [default_notify]
         schema = vol.Schema({
             vol.Required(CONF_ENTITY, **_default(values.get(CONF_ENTITY))): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["person", "device_tracker"])),
             vol.Optional(CONF_NAME, **_default(current.title if current else None)): selector.TextSelector(),
             vol.Optional(CONF_NOTIFY, default=default_notify): _multi_select(
                 sorted(set(notify_choices) | set(default_notify)), custom=True),
+            vol.Optional(CONF_NOTIFY_ENTITIES, default=list(values.get(CONF_NOTIFY_ENTITIES) or [])):
+                selector.EntitySelector(selector.EntitySelectorConfig(domain="notify", multiple=True)),
             vol.Required(CONF_RECEIVE_ALERTS, default=values.get(CONF_RECEIVE_ALERTS, True)): selector.BooleanSelector(),
             vol.Required(CONF_SPEED_LIMIT, default=values.get(CONF_SPEED_LIMIT, 0)):
                 _speed_number(0, 250, 0, 155, 5, imperial),

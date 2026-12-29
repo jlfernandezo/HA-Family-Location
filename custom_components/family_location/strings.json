@@ -100,17 +100,19 @@
       "step": {
         "user": {
           "title": "Add member",
-          "description": "Pick the person and the phone that receives the circle's alerts.",
+          "description": "Choose a person and where to send their circle alerts.",
           "data": {
             "entity_id": "Person or tracker",
             "name": "Display name",
             "notify": "Phone notifications",
+            "notify_entities": "Notification entities (optional)",
             "receive_alerts": "Receives the circle's alerts",
             "speed_limit": "Speed limit on streets",
             "highway_speed_limit": "Speed limit on highways"
           },
           "data_description": {
             "notify": "notify.mobile_app_… service of their phone. You can pick more than one.",
+            "notify_entities": "Select only trusted destinations, such as Telegram Bot chats. Everyone in a group can see places, addresses and SOS messages.",
             "speed_limit": "0 = no speed alert. Without a highway limit, it applies everywhere.",
             "name": "Empty = the person's name.",
             "highway_speed_limit": "0 = same as streets. If set, when the person goes over the street limit OpenStreetMap is asked whether they're on a highway (only then; until it's known, this limit is used)."
@@ -122,12 +124,14 @@
             "entity_id": "Person or tracker",
             "name": "Display name",
             "notify": "Phone notifications",
+            "notify_entities": "Notification entities (optional)",
             "receive_alerts": "Receives the circle's alerts",
             "speed_limit": "Speed limit on streets",
             "highway_speed_limit": "Speed limit on highways"
           },
           "data_description": {
             "notify": "notify.mobile_app_… service of their phone. You can pick more than one.",
+            "notify_entities": "Select only trusted destinations, such as Telegram Bot chats. Everyone in a group can see places, addresses and SOS messages.",
             "speed_limit": "0 = no speed alert. Without a highway limit, it applies everywhere.",
             "name": "Empty = the person's name.",
             "highway_speed_limit": "0 = same as streets. If set, when the person goes over the street limit OpenStreetMap is asked whether they're on a highway (only then; until it's known, this limit is used)."

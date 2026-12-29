@@ -599,3 +599,92 @@ async def test_german_notifications(hass: HomeAssistant, freezer):
     assert [c.data["title"] for c in janet] == ["🚶 James hat Casa verlassen"]
     assert janet[0].data["message"] == "James hat den Ort Casa um 18:32 verlassen."
     assert hass.states.get("sensor.james_ort").state == "auswärts"
+
+
+async def test_notify_entity_opt_in_and_removal(hass: HomeAssistant):
+    """An existing member keeps phone delivery until explicitly edited."""
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    phone = capture_notify(hass, "mobile_app_janet")
+    chats = capture_notify(hass, "send_message")
+    hass.states.async_set("notify.chat", "unknown")
+    hass.states.async_set("notify.private", "unknown")
+    entry = await setup_circle(hass, text_sos_title="Help {name}", text_sos_message="At {place}")
+    janet = next(s for s in entry.subentries.values() if s.title == "Janet")
+
+    async def sos():
+        await hass.services.async_call(DOMAIN, "sos", {"entity_id": "device_tracker.james"}, blocking=True)
+        await hass.async_block_till_done()
+
+    await sos()
+    assert not chats and len(phone) == 1
+    for before, after in [([], ["notify.chat"]), (["notify.chat"], [])]:
+        flow = await hass.config_entries.subentries.async_init(
+            (entry.entry_id, "member"), context={"source": "reconfigure", "subentry_id": janet.subentry_id})
+        defaults = flow["data_schema"]({"entity_id": "device_tracker.janet"})
+        assert defaults["notify_entities"] == before
+        assert defaults["notify"] == ["notify.mobile_app_janet"]
+        result = await hass.config_entries.subentries.async_configure(
+            flow["flow_id"], {**defaults, "notify_entities": after})
+        assert result["type"] is FlowResultType.ABORT
+        await hass.async_block_till_done()
+        await sos()
+        assert len(chats) == 1
+        assert chats[0].data == {"entity_id": "notify.chat", "message": "Help James\nAt Casa"}
+    assert len(phone) == 3
+    assert phone[1].data["data"]["push"]["sound"]["critical"] == 1
+    assert "maps" in phone[1].data["data"]["url"]
+
+
+async def test_shared_notify_entity_and_failures(hass: HomeAssistant, caplog):
+    """Entity-only members, shared destinations and independent failures."""
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    for name in ("shared", "broken", "muted"):
+        hass.states.async_set(f"notify.{name}", "unknown")
+    calls = []
+
+    async def send(call):
+        calls.append(call.data["entity_id"])
+        if call.data["entity_id"] == "notify.broken":
+            raise RuntimeError("private payload")
+
+    hass.services.async_register("notify", "send_message", send)
+    phone = capture_notify(hass, "mobile_app_janet")
+    entry = await setup_circle(hass)
+    for name, entities in (("tom", ["notify.shared", "notify.missing", "notify.broken"]),
+                           ("sam", ["notify.shared"]), ("lee", ["notify.muted"])):
+        tracker(hass, f"device_tracker.{name}", *HOME)
+        flow = await hass.config_entries.subentries.async_init((entry.entry_id, "member"), context={"source": "user"})
+        result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {
+            "entity_id": f"device_tracker.{name}", "name": name, "notify_entities": entities,
+            "notify": [] if name != "sam" else ["mobile_app_janet"], "receive_alerts": name != "lee"})
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+    await hass.services.async_call(DOMAIN, "check_in", {"entity_id": "device_tracker.james"}, blocking=True)
+    await hass.async_block_till_done()
+    assert sorted(calls) == ["notify.broken", "notify.shared"]
+    assert len(phone) == 1
+    assert "notify.broken" in caplog.text and "notify.missing" in caplog.text
+    assert "private payload" not in caplog.text
+
+
+async def test_legacy_service_is_not_a_chat(hass: HomeAssistant):
+    """A pre-list service setting must never be inferred to be an entity."""
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    tracker(hass, "device_tracker.tom", *HOME)
+    hass.states.async_set("notify.old", "unknown")
+    phone = capture_notify(hass, "old")
+    chats = capture_notify(hass, "send_message")
+    legacy = ConfigSubentryData(subentry_type="member", title="Tom", unique_id="device_tracker.tom",
+                                data={"entity_id": "device_tracker.tom", "notify": "notify.old"})
+    entry = await setup_circle(hass, extra=[legacy])
+    tom = next(s for s in entry.subentries.values() if s.title == "Tom")
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "member"), context={"source": "reconfigure", "subentry_id": tom.subentry_id})
+    defaults = flow["data_schema"]({"entity_id": "device_tracker.tom"})
+    assert defaults["notify"] == ["notify.old"] and not defaults["notify_entities"]
+    await hass.services.async_call(DOMAIN, "check_in", {"entity_id": "device_tracker.james"}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(phone) == 1 and not chats

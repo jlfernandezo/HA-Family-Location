@@ -15,6 +15,7 @@ SUBENTRY_PLACE = "place"
 # Member data
 CONF_ENTITY = "entity_id"
 CONF_NOTIFY = "notify"
+CONF_NOTIFY_ENTITIES = "notify_entities"
 CONF_RECEIVE_ALERTS = "receive_alerts"
 CONF_SPEED_LIMIT = "speed_limit"                   # street limit (or the only one)
 CONF_HIGHWAY_SPEED_LIMIT = "highway_speed_limit"   # 0 = same as the street limit

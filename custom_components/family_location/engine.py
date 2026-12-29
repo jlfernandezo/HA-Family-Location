@@ -34,6 +34,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_ARRIVE,
     CONF_NOTIFY_BATTERY,
+    CONF_NOTIFY_ENTITIES,
     CONF_NOTIFY_LEAVE,
     CONF_INSTANT,
     CONF_NOTIFY_SELF,
@@ -107,6 +108,7 @@ class MemberConfig:
     name: str
     entity_id: str
     notify: list[str] = field(default_factory=list)
+    notify_entities: list[str] = field(default_factory=list)
     receive_alerts: bool = True
     speed_limit: float = 0          # street limit (or the only one)
     highway_limit: float = 0        # 0 = same as speed_limit
@@ -141,6 +143,7 @@ def member_from_subentry(subentry_id: str, title: str, data: dict[str, Any]) -> 
         name=title,
         entity_id=data[CONF_ENTITY],
         notify=[n for n in notify if n],
+        notify_entities=list(data.get(CONF_NOTIFY_ENTITIES) or []),
         receive_alerts=bool(data.get(CONF_RECEIVE_ALERTS, True)),
         speed_limit=float(data.get(CONF_SPEED_LIMIT) or 0),
         highway_limit=float(data.get(CONF_HIGHWAY_SPEED_LIMIT) or 0),
@@ -566,7 +569,8 @@ class CircleEngine:
     def _recipients(self, subject: MemberConfig, chosen: list[str]) -> list[MemberConfig]:
         notify_self = bool(self.options.get(CONF_NOTIFY_SELF, False))
         pool = [self.members[m] for m in chosen if m in self.members] if chosen else list(self.members.values())
-        return [m for m in pool if m.receive_alerts and m.notify and (notify_self or m.id != subject.id)]
+        return [m for m in pool if m.receive_alerts and (m.notify or m.notify_entities)
+                and (notify_self or m.id != subject.id)]
 
     def _wants(self, member: MemberConfig, event: Event) -> tuple[bool, list[str]]:
         """Is this event announced? And to whom (ids; empty = everyone)."""
@@ -663,25 +667,38 @@ class CircleEngine:
             })
         elif event_type == EV_SPEEDING:
             data.update({"priority": "high", "push": {"interruption-level": "time-sensitive"}})
+        # Several eligible members may share a phone or chat. Keep the two
+        # namespaces separate: an action and an entity can have the same ID.
+        services = {notify_service(name) for target in targets for name in target.notify}
+        entities = {entity for target in targets for entity in target.notify_entities}
         sent = 0
-        for target in targets:
-            for service in target.notify:
-                svc = notify_service(service)
-                if not self.hass.services.has_service("notify", svc):
-                    _LOGGER.warning("Notification service notify.%s for %s does not exist", svc, target.name)
-                    continue
-                self.hass.async_create_task(
-                    self._call_notify(svc, {"title": title, "message": message, "data": data}),
-                    f"{DOMAIN} alert {svc}",
-                )
-                sent += 1
+        for svc in services:
+            if svc == "send_message" or not self.hass.services.has_service("notify", svc):
+                _LOGGER.warning("Notification service notify.%s is unavailable as a phone service", svc)
+                continue
+            self.hass.async_create_task(
+                self._call_notify(svc, {"title": title, "message": message, "data": data}),
+                f"{DOMAIN} alert {svc}",
+            )
+            sent += 1
+        for entity in entities:
+            if not entity.startswith("notify.") or self.hass.states.get(entity) is None:
+                _LOGGER.warning("Notification entity %s does not exist", entity)
+                continue
+            # Only message is universal. Never call send_message without an explicit target.
+            self.hass.async_create_task(
+                self._call_notify("send_message", {"entity_id": entity, "message": f"{title}\n{message}"}),
+                f"{DOMAIN} alert {entity}",
+            )
+            sent += 1
         return sent
 
     async def _call_notify(self, service: str, data: dict[str, Any]) -> None:
         try:
             await self.hass.services.async_call("notify", service, data, blocking=True)
-        except Exception as err:  # noqa: BLE001 - one failing phone must not affect the rest
-            _LOGGER.warning("Could not send the alert through notify.%s: %s", service, err)
+        except Exception as err:  # noqa: BLE001 - isolate each destination
+            _LOGGER.warning("Could not send the alert through %s (%s)",
+                            data.get("entity_id", f"notify.{service}"), type(err).__name__)
 
     # ------------------------------------------------------------------ manual actions
     async def async_check_in(self, member_id: str, note: str = "", sos: bool = False) -> None:
