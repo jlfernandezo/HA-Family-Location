@@ -688,3 +688,64 @@ async def test_legacy_service_is_not_a_chat(hass: HomeAssistant):
     await hass.services.async_call(DOMAIN, "check_in", {"entity_id": "device_tracker.james"}, blocking=True)
     await hass.async_block_till_done()
     assert len(phone) == 1 and not chats
+
+
+async def test_check_in_notify_recipient_options(hass: HomeAssistant):
+    """#11: exercise HA's real notify action and a local, message-only entity."""
+    from homeassistant.components.notify import DATA_COMPONENT, NotifyEntity
+
+    delivered = []
+
+    class TestChat(NotifyEntity):
+        entity_id = "notify.test_chat"
+        _attr_name = "Test chat"
+
+        async def async_send_message(self, message, title=None):
+            delivered.append((message, title))
+
+    hass.config.language = "en"
+    assert await async_setup_component(hass, "notify", {})
+    await hass.data[DATA_COMPONENT].async_add_entities([TestChat()])
+    await hass.services.async_call("notify", "send_message", {"message": "Family Location test"},
+                                   target={"entity_id": "notify.test_chat"}, blocking=True)
+    assert delivered.pop() == ("Family Location test", None)
+
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    entry = await setup_circle(hass)
+    james = next(s for s in entry.subentries.values() if s.title == "James")
+
+    async def configure_recipient(enabled):
+        flow = await hass.config_entries.subentries.async_init(
+            (entry.entry_id, "member"), context={"source": "reconfigure", "subentry_id": james.subentry_id})
+        result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {
+            "entity_id": "device_tracker.james", "name": "James", "notify": [],
+            "notify_entities": ["notify.test_chat"], "receive_alerts": enabled})
+        assert result["type"] is FlowResultType.ABORT
+        await hass.async_block_till_done()
+
+    async def check_in(member):
+        await hass.services.async_call("button", "press", {"entity_id": f"button.{member}_check_in"}, blocking=True)
+        await hass.async_block_till_done()
+
+    await configure_recipient(True)
+    await check_in("james")
+    assert delivered == []  # Own alerts are off by default.
+    await check_in("janet")
+    assert len(delivered) == 1
+    message, title = delivered.pop()
+    assert "Janet" in message and "\n" in message and title is None
+
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "general"})
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {**default_options(), "notify_self": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    await check_in("james")
+    assert len(delivered) == 1 and "James" in delivered.pop()[0]
+
+    await configure_recipient(False)
+    await check_in("janet")
+    await check_in("james")
+    assert delivered == []

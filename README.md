@@ -135,6 +135,18 @@ data:
    reaching the same chat can still duplicate messages. Check-ins and SOS go to all eligible recipients,
    regardless of the safety list. Only phone notifications get tap links and critical SOS settings.
 
+**If a Telegram alert is missing**, use **Developer Tools → Actions → `notify.send_message`** with just the
+intended entity and the dummy message `Family Location test`. Avoid SOS and real location data.
+
+- If nothing arrives, check the entity's availability, the allowed chat and whether the bot can post there.
+- If it arrives, repeat with `Family Location test.` including the period. If only that fails, check for
+  MarkdownV2 parsing errors. Default check-ins can end in a period. Home Assistant's
+  [Telegram Bot troubleshooting guide](https://www.home-assistant.io/integrations/telegram_bot/#troubleshooting)
+  describes plain text mode. Changing the bot's default can also affect other automations.
+- If both arrive, check the receiving member and event recipients. **Also send me my own alerts** under
+  **Configure → General options** is off by default. A check-in from the member who owns the only
+  selected destination will therefore skip it. Enabling this option affects the whole circle.
+
 **Privacy and delivery.** Everyone in a selected group can read alerts, including names, places, addresses
 and notes. Member filters cannot hide them from individual group participants. Use trusted chats with consent.
 Family Location adds no server, bot credentials, fees or paid broadcasts. [Telegram limits](https://core.telegram.org/bots/faq)

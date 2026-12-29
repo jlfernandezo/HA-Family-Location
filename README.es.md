@@ -138,6 +138,18 @@ data:
    a todos los destinatarios habilitados, independientemente de la lista de seguridad. Solo los avisos al
    celular incluyen el enlace al tocar y la configuración crítica de SOS.
 
+**Si falta un aviso en Telegram**, usa **Herramientas para desarrolladores → Acciones → `notify.send_message`**
+con solo la entidad deseada y el mensaje ficticio `Family Location test`. Evita el SOS y las ubicaciones reales.
+
+- Si no llega, revisa si la entidad está disponible, si el chat está permitido y si el bot puede escribir en él.
+- Si llega, repite con `Family Location test.` incluido el punto final. Si solo falla el segundo, revisa si hay
+  errores de formato MarkdownV2. El check-in predeterminado puede terminar en punto. La
+  [guía de Telegram Bot](https://www.home-assistant.io/integrations/telegram_bot/#troubleshooting) explica el
+  modo de texto plano. Cambiar el modo predeterminado del bot puede afectar a otras automatizaciones.
+- Si llegan ambos, revisa el integrante que recibe el aviso y los destinatarios del evento. **Enviarme también
+  mis propios avisos** está desactivado por defecto en **Configurar → Opciones generales**. Si el único
+  destino pertenece a quien hace el check-in, se omite. Activar esta opción afecta a todo el círculo.
+
 **Privacidad y entrega.** Todo el grupo puede leer nombres, lugares, direcciones y notas. Los filtros por
 integrante no ocultan mensajes a personas concretas del grupo. Usa chats de confianza con consentimiento.
 Family Location no añade servidores, credenciales de bot, costos ni difusiones pagadas. Los
