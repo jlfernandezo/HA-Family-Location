@@ -9,7 +9,7 @@ distance and top speed, speeding alerts, low battery, check-in and an SOS button
 No accounts and no subscription: positions come from the **Home Assistant Companion app** on each phone, and
 everything (places, trips, speeding, alerts) is computed in your Home Assistant. A few optional features look up
 addresses or road types on OpenStreetMap; [Privacy](#privacy) lists exactly what is sent, when, and the switch
-that turns it all off.
+that disables these lookups. Notification destinations are separate.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jlfernandezo&repository=HA-Family-Location&category=integration)
 
@@ -120,6 +120,26 @@ action: family_location.sos
 data:
   entity_id: person.janet
 ```
+
+## Telegram and other notification entities (optional, v0.9.0)
+
+1. In Home Assistant, configure your own [Telegram Bot](https://www.home-assistant.io/integrations/telegram_bot/)
+   and add the intended private chat or group as an allowed chat ID. Verify its notification entity.
+   [Home Assistant 2026.11](https://www.home-assistant.io/blog/2026/11/04/release-202611/) removed the old
+   Telegram YAML notifier. Existing phone services remain unchanged. No chat is selected automatically.
+2. Edit the **recipient** with the pencil in Family Location. Under **Notification entities** select, for
+   example, `notify.telegram_bot_family`. Keep **Receives the circle's alerts** on. Keep or clear **Phone
+   notifications** independently. To stop sending to a chat, remove it from every member who uses it.
+3. Each selected entity gets the title and message together via `notify.send_message`, including custom texts.
+   The same entity receives one copy per event even if several eligible members share it. Different IDs
+   reaching the same chat can still duplicate messages. Check-ins and SOS go to all eligible recipients,
+   regardless of the safety list. Only phone notifications get tap links and critical SOS settings.
+
+**Privacy and delivery.** Everyone in a selected group can read alerts, including names, places, addresses
+and notes. Member filters cannot hide them from individual group participants. Use trusted chats with consent.
+Family Location adds no server, bot credentials, fees or paid broadcasts. [Telegram limits](https://core.telegram.org/bots/faq)
+include about one message per second per chat, 20 per minute per group and about 30 per second in bulk.
+Bursts can fail. There is no queue or retry here. Never rely on Telegram alone for emergencies.
 
 ## Customizing notifications
 
@@ -279,8 +299,11 @@ Send a test with `family_location.sos` (or the button) to check it rings.
 ## Privacy
 
 **Always local.** Tracking, places, arrivals and departures, trips, speeding with a single limit, battery,
-weekly stats, notifications (they go from your Home Assistant to your family's phones through the Companion
-app's usual push service) and the history all stay in your Home Assistant. No account, no analytics.
+weekly stats and history stay in Home Assistant.
+
+**Notifications** go through the configured providers, including Companion push and any selected
+[notification entities](#telegram-and-other-notification-entities-optional-v090). The Nominatim switch does
+not disable them.
 
 **Sent to OpenStreetMap's Nominatim service**, only in these cases:
 
@@ -290,10 +313,10 @@ app's usual push service) and the history all stay in your Home Assistant. No ac
 | A member's coordinates | When they're stopped away from their places and zones, and in check-ins and SOS alerts outside them, to show an approximate address | Yes | *Show the address when someone is away from their places* (and the master switch) |
 | A member's coordinates | Only for members with a **highway** speed limit, while they're going faster than their street limit, to know whether they're on a highway (cached per ~100 m stretch) | Yes | The member's highway limit (0 = never) and the master switch |
 
-- **Master switch:** *Configure → Use OpenStreetMap (Nominatim)*. When off, no location or address leaves your
-  Home Assistant. What still works: everything above under «always local»; places are marked on the map or
+- **Master switch:** *Configure → Use OpenStreetMap (Nominatim)*. When off, no location or address goes to
+  Nominatim. What still works: everything above under «always local»; places are marked on the map or
   taken from a zone instead of looked up by address; the place sensor shows the place, the zone or «away»
-  instead of a street address; check-ins and SOS alerts carry the map link instead of an address; and the
+  instead of a street address; phone check-ins and SOS alerts carry the map link instead of an address; and the
   street limit applies everywhere (the highway limit is ignored).
 - **Self-hosted Nominatim:** set *Self-hosted Nominatim server* (e.g. `http://192.168.1.10:8080`) and nothing
   goes to the public server.

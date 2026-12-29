@@ -9,7 +9,7 @@ viajes con distancia y velocidad máxima, avisos de exceso de velocidad, baterí
 Sin cuentas ni suscripción: la posición la entrega la **app de Home Assistant** (Companion) del celular de cada
 uno, y todo (lugares, viajes, excesos de velocidad, avisos) se calcula en tu Home Assistant. Algunas funciones
 opcionales buscan direcciones o tipos de vía en OpenStreetMap; en [Privacidad](#privacidad) está exactamente qué
-se envía, cuándo, y el interruptor que lo apaga todo.
+se envía, cuándo, y cómo desactivar esas consultas. Los avisos se configuran aparte.
 
 ## Qué incluye
 
@@ -121,6 +121,29 @@ action: family_location.sos
 data:
   entity_id: person.janet
 ```
+
+## Telegram y otras entidades de notificación (opcional, v0.9.0)
+
+1. Configura tu propio [Telegram Bot](https://www.home-assistant.io/integrations/telegram_bot/) en Home
+   Assistant y añade el ID del chat privado o grupo permitido. Comprueba qué entidad le corresponde.
+   [Home Assistant 2026.11](https://www.home-assistant.io/blog/2026/11/04/release-202611/) retiró el antiguo
+   servicio YAML de Telegram. Los servicios de celular se conservan. Ningún chat se activa automáticamente.
+2. Edita con el lápiz al **destinatario** en Family Location. En **Entidades de notificación** elige, por
+   ejemplo, `notify.telegram_bot_familia`. Mantén activa la recepción de avisos. Puedes conservar o quitar
+   las **Notificaciones a su celular** por separado. Para dejar de avisar a un chat, quítalo de todos los
+   integrantes que lo tengan seleccionado.
+3. Cada entidad recibe título y mensaje juntos mediante `notify.send_message`, incluidos los textos
+   personalizados. Una misma entidad recibe una copia por evento aunque la compartan varios destinatarios.
+   Dos identificadores distintos que lleguen al mismo chat pueden duplicar avisos. El check-in y el SOS van
+   a todos los destinatarios habilitados, independientemente de la lista de seguridad. Solo los avisos al
+   celular incluyen el enlace al tocar y la configuración crítica de SOS.
+
+**Privacidad y entrega.** Todo el grupo puede leer nombres, lugares, direcciones y notas. Los filtros por
+integrante no ocultan mensajes a personas concretas del grupo. Usa chats de confianza con consentimiento.
+Family Location no añade servidores, credenciales de bot, costos ni difusiones pagadas. Los
+[límites de Telegram](https://core.telegram.org/bots/faq) incluyen aproximadamente un mensaje por segundo
+por chat, 20 por minuto por grupo y unos 30 por segundo en envíos masivos. Las ráfagas pueden fallar.
+No hay cola ni reintentos en Family Location. No dependas solo de Telegram para emergencias.
 
 ## Personalizar los avisos
 
@@ -281,9 +304,10 @@ Haz una prueba con `family_location.sos` (o el botón) para confirmar que suena.
 ## Privacidad
 
 **Siempre local.** El seguimiento, los lugares, las llegadas y salidas, los viajes, los excesos de velocidad con
-un solo límite, la batería, las estadísticas semanales, las notificaciones (van de tu Home Assistant a los
-celulares de tu familia por el servicio de avisos habitual de la app Companion) y el historial se quedan en tu
-Home Assistant. Sin cuentas ni analítica.
+un solo límite, la batería, las estadísticas semanales y el historial se quedan en Home Assistant.
+
+**Los avisos** pasan por los proveedores configurados, incluidos el servicio de la app Companion y las
+entidades de notificación elegidas. El interruptor de Nominatim no los desactiva.
 
 **Se envía al servicio Nominatim de OpenStreetMap**, solo en estos casos:
 
@@ -294,9 +318,9 @@ Home Assistant. Sin cuentas ni analítica.
 | Las coordenadas de un integrante | Solo para integrantes con límite de **autopista**, mientras superan su límite de calle, para saber si van por autopista (se guarda por tramo de ~100 m) | Sí | El límite de autopista del integrante (0 = nunca) y el interruptor general |
 
 - **Interruptor general:** *Configurar → Usar OpenStreetMap (Nominatim)*. Apagado, ninguna ubicación ni
-  dirección sale de tu Home Assistant. Lo que sigue funcionando: todo lo de «siempre local»; los lugares se
+  dirección se envía a Nominatim. Lo que sigue funcionando: todo lo de «siempre local»; los lugares se
   marcan en el mapa o se toman de una zona en vez de buscarlos por dirección; el sensor de lugar muestra el
-  lugar, la zona o «fuera» en vez de una dirección; el check-in y el pedido de ayuda llevan el enlace al mapa
+  lugar, la zona o «fuera» en vez de una dirección; en el celular, el check-in y el pedido de ayuda llevan el enlace al mapa
   en vez de la dirección; y el límite de calle se usa en todas partes (el de autopista se ignora).
 - **Nominatim propio:** completa *Servidor Nominatim propio* (por ejemplo `http://192.168.1.10:8080`) y no se
   envía nada al servidor público.
