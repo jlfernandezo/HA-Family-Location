@@ -688,3 +688,120 @@ async def test_legacy_service_is_not_a_chat(hass: HomeAssistant):
     await hass.services.async_call(DOMAIN, "check_in", {"entity_id": "device_tracker.james"}, blocking=True)
     await hass.async_block_till_done()
     assert len(phone) == 1 and not chats
+
+
+@pytest.fixture
+async def local_chat(hass: HomeAssistant):
+    """Exercise HA's real notify action with a local, message-only entity."""
+    from homeassistant.components.notify import DATA_COMPONENT, NotifyEntity
+
+    delivered = []
+
+    class TestChat(NotifyEntity):
+        entity_id = "notify.test_chat"
+        _attr_name = "Test chat"
+
+        async def async_send_message(self, message, title=None):
+            delivered.append((message, title))
+
+    hass.config.language = "en"
+    assert await async_setup_component(hass, "notify", {})
+    await hass.data[DATA_COMPONENT].async_add_entities([TestChat()])
+    await hass.services.async_call("notify", "send_message", {"message": "Family Location test"},
+                                   target={"entity_id": "notify.test_chat"}, blocking=True)
+    assert delivered.pop() == ("Family Location test", None)
+    return delivered
+
+
+async def test_check_in_notify_recipient_options(hass: HomeAssistant, local_chat):
+    delivered = local_chat
+
+    tracker(hass, "device_tracker.james", *HOME)
+    tracker(hass, "device_tracker.janet", *HOME)
+    entry = await setup_circle(hass)
+    james = next(s for s in entry.subentries.values() if s.title == "James")
+
+    async def configure_recipient(enabled):
+        flow = await hass.config_entries.subentries.async_init(
+            (entry.entry_id, "member"), context={"source": "reconfigure", "subentry_id": james.subentry_id})
+        result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {
+            "entity_id": "device_tracker.james", "name": "James", "notify": [],
+            "notify_entities": ["notify.test_chat"], "receive_alerts": enabled})
+        assert result["type"] is FlowResultType.ABORT
+        await hass.async_block_till_done()
+
+    async def check_in(member):
+        await hass.services.async_call("button", "press", {"entity_id": f"button.{member}_check_in"}, blocking=True)
+        await hass.async_block_till_done()
+
+    await configure_recipient(True)
+    await check_in("james")
+    assert delivered == []  # Own alerts are off by default.
+    await check_in("janet")
+    assert len(delivered) == 1
+    message, title = delivered.pop()
+    assert "Janet" in message and "\n" in message and title is None
+
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "general"})
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {**default_options(), "notify_self": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    await check_in("james")
+    assert len(delivered) == 1 and "James" in delivered.pop()[0]
+
+    await configure_recipient(False)
+    await check_in("janet")
+    await check_in("james")
+    assert delivered == []
+
+
+@pytest.mark.parametrize("chat_owner,recipient", [
+    ("Tom", "James"),    # Chat on the child, parent receives phone alerts only.
+    ("James", "James"),  # Both routes on the receiving parent.
+    ("James", "Janet"),  # The place targets only the other parent.
+])
+async def test_child_alert_destinations(hass: HomeAssistant, freezer, local_chat, chat_owner, recipient):
+    """#11: the watched child and the recipient of a place alert are distinct."""
+    phones = {}
+    for name in ("James", "Janet", "Tom"):
+        tracker(hass, f"device_tracker.{name.lower()}", *HOME)
+        phones[name] = capture_notify(hass, f"mobile_app_{name.lower()}")
+    entry = await setup_circle(hass, extra=[member("device_tracker.tom", "Tom", "notify.mobile_app_tom")])
+    subs = {s.title: s for s in entry.subentries.values()}
+    flows = hass.config_entries.subentries
+    flow = await flows.async_init((entry.entry_id, "member"), context={
+        "source": "reconfigure", "subentry_id": subs[chat_owner].subentry_id})
+    defaults = flow["data_schema"]({"entity_id": subs[chat_owner].data["entity_id"]})
+    result = await flows.async_configure(flow["flow_id"], {**defaults, "notify_entities": ["notify.test_chat"]})
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+
+    await hass.services.async_call("button", "press", {"entity_id": "button.tom_check_in"}, blocking=True)
+    await hass.async_block_till_done()
+    assert [name for name, calls in phones.items() if calls] == ["James", "Janet"]
+    assert len(local_chat) == int(chat_owner != "Tom")
+    local_chat.clear()
+    for calls in phones.values():
+        calls.clear()
+
+    flow = await flows.async_init((entry.entry_id, "place"), context={
+        "source": "reconfigure", "subentry_id": subs["Casa"].subentry_id})
+    flow = await flows.async_configure(flow["flow_id"], {"name": "Casa", "radius": 150})
+    flow = await flows.async_configure(flow["flow_id"], {"location": subs["Casa"].data["location"]})
+    result = await flows.async_configure(flow["flow_id"], {
+        "notify_arrive": False, "notify_leave": True, "watch": [subs["Tom"].subentry_id],
+        "recipients": [subs[recipient].subentry_id]})
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    tracker(hass, "device_tracker.tom", HOME[0] + 0.01, HOME[1], speed=40)
+    await hass.async_block_till_done()
+    assert not local_chat and not any(phones.values())
+    await advance(hass, freezer, 120)
+    assert [name for name, calls in phones.items() if calls] == [recipient]
+    assert len(phones[recipient]) == 1
+    phone = phones[recipient][0].data
+    assert "Tom" in phone["title"] and "Casa" in phone["title"]
+    expected = [(f"{phone['title']}\n{phone['message']}", None)] if chat_owner == recipient else []
+    assert local_chat == expected
