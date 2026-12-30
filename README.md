@@ -135,6 +135,12 @@ data:
    reaching the same chat can still duplicate messages. Check-ins and SOS go to all eligible recipients,
    regardless of the safety list. Only phone notifications get tap links and critical SOS settings.
 
+**Example — receive alerts about your child.** Edit your own member profile and select your Telegram
+chat there. Keep your Companion app service selected to receive both. In the place's alert settings,
+choose your child under **Only for these members** and yourself under **Send alerts to**. A chat assigned
+only to the child is skipped for the child's own alerts by default. You can leave self-alerts off.
+Place alerts wait 90 seconds and may skip you if you travel together.
+
 **If a Telegram alert is missing**, use **Developer Tools → Actions → `notify.send_message`** with just the
 intended entity and the dummy message `Family Location test`. Avoid SOS and real location data.
 

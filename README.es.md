@@ -138,6 +138,12 @@ data:
    a todos los destinatarios habilitados, independientemente de la lista de seguridad. Solo los avisos al
    celular incluyen el enlace al tocar y la configuración crítica de SOS.
 
+**Ejemplo para recibir avisos sobre tu hijo.** Edita tu propio perfil y selecciona allí tu chat de Telegram.
+Conserva el servicio de la app Companion para recibir ambos avisos. En los avisos del lugar, elige a tu hijo
+en **Solo para estos integrantes** y a ti en **Enviar los avisos a**. Por defecto, los avisos sobre tu hijo
+omiten un chat asignado solo a su perfil. Puedes dejar desactivados los avisos propios.
+Los avisos de lugar esperan 90 segundos y pueden omitirse si viajan juntos.
+
 **Si falta un aviso en Telegram**, usa **Herramientas para desarrolladores → Acciones → `notify.send_message`**
 con solo la entidad deseada y el mensaje ficticio `Family Location test`. Evita el SOS y las ubicaciones reales.
 
